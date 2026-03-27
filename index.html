@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Logic Lab — Boolean Truth Table Generator</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f0f2f5;
+      --surface: #ffffff;
+      --header-bg: #0f172a;
+      --primary: #4361ee;
+      --primary-hover: #3451d1;
+      --accent: #0ea5e9;
+      --var-bg: #f8fafc;
+      --var-border: #e2e8f0;
+      --var-text: #475569;
+      --sub-bg: #eff6ff;
+      --sub-border: #bfdbfe;
+      --sub-text: #1d4ed8;
+      --out-bg: #0f172a;
+      --out-text: #f8fafc;
+      --true-row: #f0fdf4;
+      --true-text: #16a34a;
+      --false-text: #94a3b8;
+      --border: #e2e8f0;
+      --muted: #94a3b8;
+      --error-bg: #fef2f2;
+      --error-border: #fecaca;
+      --error-text: #b91c1c;
+      --hint-bg: #fffbeb;
+      --hint-border: #fde68a;
+      --hint-text: #78350f;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.05);
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: #1e293b;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--header-bg);
+      padding: 20px 32px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo {
+      width: 36px; height: 36px;
+      background: var(--primary);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .header-text h1 {
+      color: #f8fafc;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -.02em;
+    }
+
+    .header-text h1 span { color: var(--accent); }
+
+    .header-text p {
+      color: #64748b;
+      font-size: 0.8rem;
+      margin-top: 2px;
+    }
+
+    /* ── Main layout ── */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ── Input card ── */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    .input-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .input-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    #expr-input {
+      width: 100%;
+      font-size: 1.05rem;
+      font-family: 'SFMono-Regular', 'Consolas', 'Liberation Mono', monospace;
+      padding: 11px 14px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: #1e293b;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+      min-height: 90px;
+      line-height: 1.6;
+      resize: none;
+      overflow: hidden;
+    }
+
+    #expr-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(67,97,238,.12);
+    }
+
+    #expr-input::placeholder { color: #cbd5e1; }
+
+    .btn-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .enter-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 11px 22px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s, transform .1s;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: var(--primary-hover); }
+    .btn:active { transform: scale(.98); }
+
+    /* ── Examples ── */
+    .examples-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .examples-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .example-chip {
+      font-size: 0.78rem;
+      font-family: monospace;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: #475569;
+      padding: 3px 10px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: background .15s, border-color .15s;
+      user-select: none;
+    }
+
+    .example-chip:hover {
+      background: #e2e8f0;
+      border-color: #94a3b8;
+      color: #1e293b;
+    }
+
+    /* ── Syntax hint ── */
+    .syntax-hint {
+      margin-top: 14px;
+      padding: 10px 14px;
+      background: var(--hint-bg);
+      border: 1px solid var(--hint-border);
+      border-radius: 7px;
+      font-size: 0.8rem;
+      color: var(--hint-text);
+      line-height: 1.6;
+    }
+
+    .syntax-hint strong { font-weight: 600; }
+    code {
+      font-family: monospace;
+      background: rgba(0,0,0,.07);
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-size: .9em;
+    }
+
+    /* ── Legend ── */
+    .legend {
+      display: flex;
+      gap: 6px 14px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: #475569;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .legend-item input[type="checkbox"] {
+      appearance: none;
+      width: 14px; height: 14px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      flex-shrink: 0;
+      position: relative;
+      transition: background .15s, border-color .15s;
+    }
+
+    .legend-item input[type="checkbox"]:checked {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .legend-item input[type="checkbox"]:checked::after {
+      content: '';
+      position: absolute;
+      left: 3px; top: 1px;
+      width: 5px; height: 9px;
+      border: 2px solid #fff;
+      border-top: none;
+      border-left: none;
+      transform: rotate(45deg);
+    }
+
+    .legend-item input[type="checkbox"]:not(:checked) {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+
+    /* ── Hide rules toggled by JS ── */
+    #truth-table.hide-var  th.col-var,
+    #truth-table.hide-var  td.col-var  { display: none; }
+
+    #truth-table.hide-sub  th.col-sub,
+    #truth-table.hide-sub  td.col-sub  { display: none; }
+
+    #truth-table.hide-out  th.col-out,
+    #truth-table.hide-out  td.col-out  { display: none; }
+
+    #truth-table.hide-true  tr.row-true  { display: none; }
+    #truth-table.hide-false tr.row-false { display: none; }
+
+    /* ── Error ── */
+    .error-box {
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: var(--error-text);
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ── Result card ── */
+    #output { display: none; }
+
+    .parsed-expr {
+      font-size: 0.9rem;
+      color: #475569;
+      margin-bottom: 14px;
+      font-family: monospace;
+      background: var(--hint-bg);
+      border: 1px solid var(--hint-border);
+      border-radius: 7px;
+      padding: 10px 14px;
+    }
+
+    .parsed-expr .label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--hint-text);
+      font-family: sans-serif;
+      font-weight: 600;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .parsed-expr strong {
+      color: #1e293b;
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    /* ── Table ── */
+    .table-scroll {
+      overflow-x: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th {
+      padding: 10px 14px;
+      text-align: center;
+      font-weight: 600;
+      font-family: 'SFMono-Regular', 'Consolas', monospace;
+      font-size: 0.82rem;
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    td {
+      padding: 7px 14px;
+      text-align: center;
+      border-top: 1px solid var(--border);
+      font-family: monospace;
+      font-size: 0.9rem;
+    }
+
+    th.col-var { background: var(--var-bg); color: var(--var-text); border-bottom: 2px solid var(--var-border); }
+    th.col-sub { background: var(--sub-bg); color: var(--sub-text); border-bottom: 2px solid var(--sub-border); }
+    th.col-out { background: var(--out-bg); color: var(--out-text); border-bottom: 2px solid #1e293b; }
+
+    td.col-var { color: var(--var-text); background: var(--var-bg); }
+    td.col-sub { color: var(--sub-text); background: var(--sub-bg); }
+    td.col-out { font-weight: 700; }
+
+    tr.row-true td { background: var(--true-row); }
+    tr.row-true td.col-var { background: #ecfdf5; }
+    tr.row-true td.col-sub { background: #ecfdf5; }
+    tr.row-true td.col-out { color: var(--true-text); background: #dcfce7; }
+    tr.row-false td.col-out { color: var(--false-text); }
+
+    .badge {
+      display: inline-block;
+      min-width: 24px;
+      padding: 2px 7px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: monospace;
+    }
+
+    .badge-1 { background: #dcfce7; color: #15803d; }
+    .badge-0 { background: #f1f5f9; color: #94a3b8; }
+
+    /* ── Stats bar ── */
+    .stats-bar {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--bg);
+      border-radius: 0 0 8px 8px;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2px 8px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #475569;
+    }
+
+    .dot-green { width: 7px; height: 7px; background: #16a34a; border-radius: 50%; }
+    .dot-gray  { width: 7px; height: 7px; background: #94a3b8; border-radius: 50%; }
+
+    .classifier {
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+    }
+
+    .cls-tautology    { background: #dcfce7; color: #15803d; }
+    .cls-contradiction { background: #fee2e2; color: #b91c1c; }
+    .cls-satisfiable   { background: #eff6ff; color: #1d4ed8; }
+
+    /* ── Compare mode ── */
+    .compare-toggle {
+      background: transparent;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s, color .15s;
+      white-space: nowrap;
+    }
+    .compare-toggle:hover { background: var(--primary); color: #fff; }
+    .compare-toggle.active { background: var(--primary); color: #fff; }
+
+    #compare-section {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+    #compare-section.visible { display: block; }
+
+    #expr-input2 {
+      width: 100%;
+      font-size: 1.05rem;
+      font-family: 'SFMono-Regular', 'Consolas', 'Liberation Mono', monospace;
+      padding: 11px 14px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: #1e293b;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+      min-height: 60px;
+      line-height: 1.6;
+      resize: none;
+      overflow: hidden;
+    }
+    #expr-input2:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(67,97,238,.12);
+    }
+    #expr-input2::placeholder { color: #cbd5e1; }
+
+    th.col-out2  { background: #2d1b69; color: #f8fafc; border-bottom: 2px solid #1e0a45; }
+    td.col-out2  { font-weight: 700; }
+    th.col-diff  { background: #1e293b; color: #94a3b8; border-bottom: 2px solid #0f172a; font-size: 0.75rem; }
+    td.col-diff  { }
+
+    tr.row-match    td.col-diff { }
+    tr.row-mismatch td.col-diff { background: #fff1f2; }
+    tr.row-mismatch { }
+    tr.row-mismatch td { border-top: 1px solid #fecdd3; }
+
+    .badge-mismatch { background: #fee2e2; color: #b91c1c; font-size: 0.8rem; padding: 1px 7px; border-radius: 10px; font-weight: 700; }
+    .badge-match    { background: #f1f5f9; color: #94a3b8; font-size: 0.8rem; padding: 1px 7px; border-radius: 10px; }
+
+    .cls-equivalent    { background: #dcfce7; color: #15803d; }
+    .cls-notequivalent { background: #fee2e2; color: #b91c1c; }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      header { padding: 16px; }
+      .container { padding: 16px 12px; }
+      .card { padding: 16px; }
+      .input-row { flex-direction: column; }
+      .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">⊕</div>
+  <div class="header-text">
+    <h1>Logic <span>Lab</span></h1>
+    <p>Boolean expression → truth table · see the structure of logic</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Input card -->
+  <div class="card">
+    <div class="input-label">Boolean Expression</div>
+    <div class="input-row">
+      <textarea id="expr-input" rows="3"
+        placeholder="e.g.  (A AND B) OR (NOT C)
+or spread it across lines:
+  (NOT (A AND B) XOR NOT (C AND B))
+  OR (NOT (A AND C) XOR NOT (C AND B))"
+        autocomplete="off" spellcheck="false"></textarea>
+      <div class="btn-row">
+        <button class="btn" onclick="generate()">Generate</button>
+        <button class="compare-toggle" onclick="toggleCompare()" id="compare-btn">＋ Compare</button>
+        <span class="enter-hint">Ctrl+Enter to run</span>
+      </div>
+
+      <div id="compare-section">
+        <div class="input-label" style="margin-bottom:8px">Second Expression</div>
+        <textarea id="expr-input2" rows="2"
+          placeholder="e.g.  A AND (A OR B)"
+          autocomplete="off" spellcheck="false"></textarea>
+      </div>
+    </div>
+
+    <div class="examples-row">
+      <span class="examples-label">Try:</span>
+      <span class="example-chip" onclick="tryExample('(A AND B) OR (NOT C)')">(A AND B) OR (NOT C)</span>
+      <span class="example-chip" onclick="tryExample('A XOR B')">A XOR B</span>
+      <span class="example-chip" onclick="tryExample(\"A' + AB'\")">A' + AB'</span>
+      <span class="example-chip" onclick="tryExample('(A OR B) AND (NOT A OR C)')">resolution</span>
+      <span class="example-chip" onclick="tryExample('A AND (NOT A)')">contradiction</span>
+      <span class="example-chip" onclick="tryExample('A OR (NOT A)')">tautology</span>
+    </div>
+
+    <div class="syntax-hint">
+      <strong>Syntax · </strong>
+      <code>AND</code> <code>&amp;</code>&nbsp;&nbsp;
+      <code>OR</code> <code>|</code> <code>+</code>&nbsp;&nbsp;
+      <code>NOT</code> <code>!</code> <code>~</code>&nbsp;&nbsp;
+      <code>XOR</code> <code>^</code>&nbsp;&nbsp;
+      postfix&nbsp;<code>'</code> for NOT&nbsp;&nbsp;·&nbsp;&nbsp;
+      variables: single letters A–Z&nbsp;&nbsp;·&nbsp;&nbsp;
+      implicit AND: <code>AB</code> = <code>A AND B</code>
+    </div>
+
+    <div class="legend">
+      <label class="legend-item"><input type="checkbox" id="show-var"  checked onchange="toggleCol('var',  this.checked)">Input variables</label>
+      <label class="legend-item"><input type="checkbox" id="show-sub"  checked onchange="toggleCol('sub',  this.checked)">Subexpressions</label>
+      <label class="legend-item"><input type="checkbox" id="show-out"  checked onchange="toggleCol('out',  this.checked)">Final output</label>
+      <label class="legend-item"><input type="checkbox" id="hide-true" onchange="toggleCol('true',  !this.checked)">Hide output = 1 rows</label>
+      <label class="legend-item"><input type="checkbox" id="hide-false" onchange="toggleCol('false', !this.checked)">Hide output = 0 rows</label>
+    </div>
+  </div>
+
+  <!-- Error box -->
+  <div id="error-container"></div>
+
+  <!-- Output card -->
+  <div id="output" class="card">
+    <div id="parsed-label" class="parsed-expr"></div>
+    <div class="table-scroll">
+      <table id="truth-table"></table>
+      <div class="stats-bar" id="stats-bar"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════
+//  TOKENIZER
+// ════════════════════════════════════════════════════════════
+
+function tokenize(src) {
+  const toks = [];
+  let i = 0;
+  while (i < src.length) {
+    if (/\s/.test(src[i])) { i++; continue; }
+
+    const rest = src.slice(i);
+
+    if (/^XNOR\b/i.test(rest)) { toks.push({t:'XNOR'}); i+=4; continue; }
+    if (/^XOR\b/i.test(rest))  { toks.push({t:'XOR'});  i+=3; continue; }
+    if (/^AND\b/i.test(rest))  { toks.push({t:'AND'});  i+=3; continue; }
+    if (/^NOT\b/i.test(rest))  { toks.push({t:'NOT'});  i+=3; continue; }
+    if (/^NOR\b/i.test(rest))  { toks.push({t:'NOR'});  i+=3; continue; }
+    if (/^OR\b/i.test(rest))   { toks.push({t:'OR'});   i+=2; continue; }
+    if (/^NAND\b/i.test(rest)) { toks.push({t:'NAND'}); i+=4; continue; }
+
+    const c = src[i];
+    if (c === '&' || c === '∧' || c === '·')  { toks.push({t:'AND'});  i++; continue; }
+    if (c === '|' || c === '∨' || c === '+')  { toks.push({t:'OR'});   i++; continue; }
+    if (c === '!' || c === '~' || c === '¬')  { toks.push({t:'NOT'});  i++; continue; }
+    if (c === '^' || c === '⊕')               { toks.push({t:'XOR'});  i++; continue; }
+    if (c === "'")                             { toks.push({t:'PRIME'}); i++; continue; }
+    if (c === '(')                             { toks.push({t:'LP'});   i++; continue; }
+    if (c === ')')                             { toks.push({t:'RP'});   i++; continue; }
+    if (/[A-Za-z]/.test(c))                   { toks.push({t:'VAR', n: c.toUpperCase()}); i++; continue; }
+
+    throw new SyntaxError(`Unexpected character '${c}' at position ${i + 1}.`);
+  }
+  return toks;
+}
+
+// ════════════════════════════════════════════════════════════
+//  PARSER  (recursive descent)
+//  Precedence (low → high): OR → XOR → AND → NOT → postfix
+// ════════════════════════════════════════════════════════════
+
+class Parser {
+  constructor(toks) { this.toks = toks; this.p = 0; }
+  peek()    { return this.toks[this.p]; }
+  consume() { return this.toks[this.p++]; }
+
+  parse() {
+    if (!this.toks.length) throw new SyntaxError('Empty expression.');
+    const e = this.parseOr();
+    if (this.p < this.toks.length)
+      throw new SyntaxError(`Unexpected '${this.peek().t}' — missing an operator?`);
+    return e;
+  }
+
+  parseOr() {
+    let l = this.parseXor();
+    while (this.peek()?.t === 'OR' || this.peek()?.t === 'NOR') {
+      const op = this.consume().t;
+      const r = this.parseXor();
+      l = op === 'NOR' ? {t:'NOT', o:{t:'OR', l, r}} : {t:'OR', l, r};
+    }
+    return l;
+  }
+
+  parseXor() {
+    let l = this.parseAnd();
+    while (this.peek()?.t === 'XOR' || this.peek()?.t === 'XNOR') {
+      const op = this.consume().t;
+      const r = this.parseAnd();
+      l = op === 'XNOR' ? {t:'NOT', o:{t:'XOR', l, r}} : {t:'XOR', l, r};
+    }
+    return l;
+  }
+
+  parseAnd() {
+    let l = this.parseNot();
+    while (true) {
+      const nxt = this.peek()?.t;
+      if (nxt === 'AND' || nxt === 'NAND') {
+        const op = this.consume().t;
+        const r = this.parseNot();
+        l = op === 'NAND' ? {t:'NOT', o:{t:'AND', l, r}} : {t:'AND', l, r};
+      } else if (nxt === 'VAR' || nxt === 'LP' || nxt === 'NOT') {
+        // implicit AND (juxtaposition)
+        const r = this.parseNot();
+        l = {t:'AND', l, r};
+      } else break;
+    }
+    return l;
+  }
+
+  parseNot() {
+    if (this.peek()?.t === 'NOT') {
+      this.consume();
+      return {t:'NOT', o: this.parseNot()};
+    }
+    return this.parsePostfix();
+  }
+
+  parsePostfix() {
+    let n = this.parsePrimary();
+    while (this.peek()?.t === 'PRIME') { this.consume(); n = {t:'NOT', o: n}; }
+    return n;
+  }
+
+  parsePrimary() {
+    const tok = this.peek();
+    if (!tok) throw new SyntaxError('Unexpected end of expression.');
+    if (tok.t === 'LP') {
+      this.consume();
+      const e = this.parseOr();
+      if (this.peek()?.t !== 'RP') throw new SyntaxError('Missing closing parenthesis ).');
+      this.consume();
+      return e;
+    }
+    if (tok.t === 'VAR') { this.consume(); return {t:'VAR', n: tok.n}; }
+    throw new SyntaxError(`Unexpected '${tok.t}' — expected a variable or '('.`);
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+//  EVALUATOR
+// ════════════════════════════════════════════════════════════
+
+function eval_(node, env) {
+  switch (node.t) {
+    case 'VAR': return env[node.n] | 0;
+    case 'NOT': return eval_(node.o, env) ^ 1;
+    case 'AND': return eval_(node.l, env) & eval_(node.r, env);
+    case 'OR':  return eval_(node.l, env) | eval_(node.r, env);
+    case 'XOR': return eval_(node.l, env) ^ eval_(node.r, env);
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+//  HELPERS: variables, subexpressions, pretty-print
+// ════════════════════════════════════════════════════════════
+
+function getVars(node) {
+  const s = new Set();
+  (function walk(n) {
+    if (n.t === 'VAR') { s.add(n.n); return; }
+    if (n.o) walk(n.o);
+    if (n.l) walk(n.l);
+    if (n.r) walk(n.r);
+  })(node);
+  return [...s].sort();
+}
+
+// Returns intermediate compound subexpressions, innermost first, deduped
+function getSubExprs(root) {
+  const rootStr = pretty(root);
+  const seen = new Set([rootStr]);
+  const result = [];
+  (function walk(n) {
+    if (n.t === 'VAR') return;
+    if (n.o) walk(n.o);
+    if (n.l) walk(n.l);
+    if (n.r) walk(n.r);
+    const s = pretty(n);
+    if (!seen.has(s)) { seen.add(s); result.push({node: n, label: s}); }
+  })(root);
+  return result;
+}
+
+// Pretty-print AST with math symbols
+function pretty(n) {
+  switch (n.t) {
+    case 'VAR': return n.n;
+    case 'NOT':
+      if (n.o.t === 'VAR') return `¬${n.o.n}`;
+      if (n.o.t === 'AND' || n.o.t === 'OR' || n.o.t === 'XOR') return `¬${pretty(n.o)}`;
+      return `¬(${pretty(n.o)})`;
+    case 'AND': return `(${pretty(n.l)} ∧ ${pretty(n.r)})`;
+    case 'OR':  return `(${pretty(n.l)} ∨ ${pretty(n.r)})`;
+    case 'XOR': return `(${pretty(n.l)} ⊕ ${pretty(n.r)})`;
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+//  TRUTH TABLE BUILDER
+// ════════════════════════════════════════════════════════════
+
+function buildTable(ast) {
+  const vars = getVars(ast);
+  if (vars.length === 0) throw new Error('No variables found. Use letters like A, B, C.');
+  if (vars.length > 8)   throw new Error(`Too many variables (${vars.length}). Max is 8 to keep the table readable.`);
+
+  const subExprs   = getSubExprs(ast);
+  const outputStr  = pretty(ast);
+  const numVars    = vars.length;
+  const numRows    = 1 << numVars;
+  const rows       = [];
+
+  for (let i = 0; i < numRows; i++) {
+    const env = {};
+    vars.forEach((v, j) => { env[v] = (i >> (numVars - 1 - j)) & 1; });
+
+    const row = { vars: {}, subs: {}, out: 0 };
+    vars.forEach(v => (row.vars[v] = env[v]));
+    subExprs.forEach(s => (row.subs[s.label] = eval_(s.node, env)));
+    row.out = eval_(ast, env);
+    rows.push(row);
+  }
+
+  return { vars, subExprs, outputStr, rows };
+}
+
+// ════════════════════════════════════════════════════════════
+//  RENDERER
+// ════════════════════════════════════════════════════════════
+
+function renderTable({ vars, subExprs, outputStr, rows }) {
+  const tbl = document.getElementById('truth-table');
+
+  // ── thead ──
+  let h = '<thead><tr>';
+  vars.forEach(v     => h += `<th class="col-var">${v}</th>`);
+  subExprs.forEach(s => h += `<th class="col-sub">${esc(s.label)}</th>`);
+  h += `<th class="col-out">${esc(outputStr)}</th>`;
+  h += '</tr></thead>';
+
+  // ── tbody ──
+  h += '<tbody>';
+  rows.forEach(row => {
+    const cls = row.out ? 'row-true' : 'row-false';
+    h += `<tr class="${cls}">`;
+    vars.forEach(v     => h += `<td class="col-var">${row.vars[v]}</td>`);
+    subExprs.forEach(s => h += `<td class="col-sub">${row.subs[s.label]}</td>`);
+    h += `<td class="col-out"><span class="badge badge-${row.out}">${row.out}</span></td>`;
+    h += '</tr>';
+  });
+  h += '</tbody>';
+  tbl.innerHTML = h;
+
+  // ── stats bar ──
+  const trueCount  = rows.filter(r => r.out).length;
+  const falseCount = rows.length - trueCount;
+  const total      = rows.length;
+
+  let classifier, clsClass;
+  if (trueCount === total)  { classifier = 'Tautology';     clsClass = 'cls-tautology'; }
+  else if (trueCount === 0) { classifier = 'Contradiction'; clsClass = 'cls-contradiction'; }
+  else                      { classifier = 'Satisfiable';   clsClass = 'cls-satisfiable'; }
+
+  document.getElementById('stats-bar').innerHTML = `
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <span class="stat-pill"><span class="dot-green"></span>${trueCount} row${trueCount!==1?'s':''} = 1</span>
+      <span class="stat-pill"><span class="dot-gray"></span>${falseCount} row${falseCount!==1?'s':''} = 0</span>
+      <span class="stat-pill">${total} total</span>
+    </div>
+    <span class="classifier ${clsClass}">${classifier}</span>
+  `;
+}
+
+// ════════════════════════════════════════════════════════════
+//  UI WIRING
+// ════════════════════════════════════════════════════════════
+
+function esc(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function showError(msg) {
+  document.getElementById('error-container').innerHTML =
+    `<div class="error-box">⚠ ${esc(msg)}</div>`;
+  document.getElementById('output').style.display = 'none';
+}
+
+function clearError() {
+  document.getElementById('error-container').innerHTML = '';
+}
+
+function generate() {
+  const raw1 = document.getElementById('expr-input').value.trim();
+  const raw2 = document.getElementById('expr-input2').value.trim();
+  const compareMode = document.getElementById('compare-section').classList.contains('visible') && raw2;
+  clearError();
+  if (!raw1) return;
+
+  try {
+    const ast1 = new Parser(tokenize(raw1)).parse();
+
+    if (compareMode) {
+      const ast2 = new Parser(tokenize(raw2)).parse();
+      // Union variable sets
+      const vars = [...new Set([...getVars(ast1), ...getVars(ast2)])].sort();
+      if (vars.length > 8) throw new Error(`Too many variables combined (${vars.length}). Max is 8.`);
+      renderCompare(ast1, ast2, vars);
+    } else {
+      const data = buildTable(ast1);
+      document.getElementById('parsed-label').innerHTML =
+        `<span class="label">Parsed as</span><strong>${esc(data.outputStr)}</strong>`;
+      renderTable(data);
+    }
+
+    document.getElementById('output').style.display = 'block';
+  } catch (e) {
+    showError(e.message);
+  }
+}
+
+function renderCompare(ast1, ast2, vars) {
+  const str1 = pretty(ast1), str2 = pretty(ast2);
+  const numRows = 1 << vars.length;
+  const tbl = document.getElementById('truth-table');
+
+  document.getElementById('parsed-label').innerHTML =
+    `<span class="label">Comparing</span><strong>${esc(str1)}</strong> &nbsp;≡?&nbsp; <strong>${esc(str2)}</strong>`;
+
+  let mismatches = 0;
+  let h = '<thead><tr>';
+  vars.forEach(v => h += `<th class="col-var">${v}</th>`);
+  h += `<th class="col-out">${esc(str1)}</th>`;
+  h += `<th class="col-out2">${esc(str2)}</th>`;
+  h += `<th class="col-diff">≡</th>`;
+  h += '</tr></thead><tbody>';
+
+  for (let i = 0; i < numRows; i++) {
+    const env = {};
+    vars.forEach((v, j) => { env[v] = (i >> (vars.length - 1 - j)) & 1; });
+    const o1 = eval_(ast1, env), o2 = eval_(ast2, env);
+    const match = o1 === o2;
+    if (!match) mismatches++;
+    const cls = match ? 'row-match' : 'row-mismatch';
+    h += `<tr class="${cls} ${o1 ? 'row-true' : 'row-false'}">`;
+    vars.forEach(v => h += `<td class="col-var">${env[v]}</td>`);
+    h += `<td class="col-out"><span class="badge badge-${o1}">${o1}</span></td>`;
+    h += `<td class="col-out2"><span class="badge badge-${o2}">${o2}</span></td>`;
+    h += `<td class="col-diff">${match
+      ? '<span class="badge-match">✓</span>'
+      : '<span class="badge-mismatch">✗</span>'}</td>`;
+    h += '</tr>';
+  }
+  h += '</tbody>';
+  tbl.innerHTML = h;
+
+  const equivalent = mismatches === 0;
+  document.getElementById('stats-bar').innerHTML = `
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <span class="stat-pill">${numRows} rows</span>
+      <span class="stat-pill">${mismatches} mismatch${mismatches !== 1 ? 'es' : ''}</span>
+    </div>
+    <span class="classifier ${equivalent ? 'cls-equivalent' : 'cls-notequivalent'}">
+      ${equivalent ? 'Equivalent ✓' : 'Not equivalent ✗'}
+    </span>
+  `;
+}
+
+function toggleCompare() {
+  const sec = document.getElementById('compare-section');
+  const btn = document.getElementById('compare-btn');
+  const visible = sec.classList.toggle('visible');
+  btn.classList.toggle('active', visible);
+  btn.textContent = visible ? '－ Compare' : '＋ Compare';
+  if (visible) {
+    document.getElementById('expr-input2').focus();
+  } else {
+    generate();
+  }
+}
+
+function tryExample(expr) {
+  document.getElementById('expr-input').value = expr;
+  generate();
+}
+
+function toggleCol(type, visible) {
+  const tbl = document.getElementById('truth-table');
+  tbl.classList.toggle('hide-' + type, !visible);
+}
+
+function wireTextarea(el, minHeight) {
+  el.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); generate(); return; }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const s = el.selectionStart, end = el.selectionEnd;
+      el.value = el.value.slice(0, s) + '  ' + el.value.slice(end);
+      el.selectionStart = el.selectionEnd = s + 2;
+      resize(el, minHeight);
+    }
+  });
+  el.addEventListener('input', () => {
+    resize(el, minHeight);
+    // auto-run compare when typing in second box
+    if (el.id === 'expr-input2') {
+      clearTimeout(el._debounce);
+      el._debounce = setTimeout(() => { if (el.value.trim()) generate(); }, 600);
+    }
+  });
+}
+
+function resize(el, minHeight) {
+  el.style.height = 'auto';
+  el.style.height = Math.max(minHeight, el.scrollHeight) + 'px';
+}
+
+wireTextarea(document.getElementById('expr-input'),  90);
+wireTextarea(document.getElementById('expr-input2'), 60);
+</script>
+</body>
+</html>
