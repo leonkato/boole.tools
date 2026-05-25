@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Logic Lab — boole.tools</title>
+  <link rel="stylesheet" href="../shared/style.css">
+  <link rel="stylesheet" href="logic-lab.css">
+</head>
+<body>
+
+<header>
+  <a class="header-link" href="../index.html">
+    <div class="logo">⊕</div>
+    <div class="header-text">
+      <h1>Logic <span>Lab</span></h1>
+      <p>Boolean expression → truth table · see the structure of logic</p>
+    </div>
+  </a>
+  <nav class="header-nav">
+    <a href="../index.html">Home</a>
+    <a href="../logic-lab/index.html" class="active">Logic Lab</a>
+    <a href="../kmap/index.html">K-Map</a>
+  </nav>
+</header>
+
+<div class="container">
+
+  <!-- Input card -->
+  <div class="card">
+    <div class="input-label">Boolean Expression</div>
+    <div class="input-row">
+      <textarea id="expr-input" rows="3"
+        placeholder="e.g.  (A AND B) OR (NOT C)
+or spread it across lines:
+  (NOT (A AND B) XOR NOT (C AND B))
+  OR (NOT (A AND C) XOR NOT (C AND B))"
+        autocomplete="off" spellcheck="false"></textarea>
+      <div class="btn-row">
+        <button class="btn" onclick="generate()">Generate</button>
+        <button class="compare-toggle" onclick="toggleCompare()" id="compare-btn">＋ Compare</button>
+        <span class="enter-hint">Ctrl+Enter to run</span>
+      </div>
+
+      <div id="compare-section">
+        <div class="input-label" style="margin-bottom:8px">Second Expression</div>
+        <textarea id="expr-input2" rows="2"
+          placeholder="e.g.  A AND (A OR B)"
+          autocomplete="off" spellcheck="false"></textarea>
+      </div>
+    </div>
+
+    <div class="examples-row">
+      <span class="examples-label">Try:</span>
+      <span class="example-chip" onclick="tryExample('(A AND B) OR (NOT C)')">(A AND B) OR (NOT C)</span>
+      <span class="example-chip" onclick="tryExample('A XOR B')">A XOR B</span>
+      <span class="example-chip" onclick="tryExample(&quot;A' + AB'&quot;)">A' + AB'</span>
+      <span class="example-chip" onclick="tryExample('(A OR B) AND (NOT A OR C)')">resolution</span>
+      <span class="example-chip" onclick="tryExample('A AND (NOT A)')">contradiction</span>
+      <span class="example-chip" onclick="tryExample('A OR (NOT A)')">tautology</span>
+    </div>
+
+    <div class="syntax-hint">
+      <strong>Syntax · </strong>
+      <code>AND</code> <code>&amp;</code>&nbsp;&nbsp;
+      <code>OR</code> <code>|</code> <code>+</code>&nbsp;&nbsp;
+      <code>NOT</code> <code>!</code> <code>~</code>&nbsp;&nbsp;
+      <code>XOR</code> <code>^</code>&nbsp;&nbsp;
+      postfix&nbsp;<code>'</code> for NOT&nbsp;&nbsp;·&nbsp;&nbsp;
+      variables: single letters A–Z&nbsp;&nbsp;·&nbsp;&nbsp;
+      implicit AND: <code>AB</code> = <code>A AND B</code>
+    </div>
+
+    <div class="legend">
+      <label class="legend-item"><input type="checkbox" id="show-var"  checked onchange="toggleCol('var',  this.checked)">Input variables</label>
+      <label class="legend-item"><input type="checkbox" id="show-sub"  checked onchange="toggleCol('sub',  this.checked)">Subexpressions</label>
+      <label class="legend-item"><input type="checkbox" id="show-out"  checked onchange="toggleCol('out',  this.checked)">Final output</label>
+      <label class="legend-item"><input type="checkbox" id="hide-true" onchange="toggleCol('true',  !this.checked)">Hide output = 1 rows</label>
+      <label class="legend-item"><input type="checkbox" id="hide-false" onchange="toggleCol('false', !this.checked)">Hide output = 0 rows</label>
+    </div>
+  </div>
+
+  <!-- Error box -->
+  <div id="error-container"></div>
+
+  <!-- Output card -->
+  <div id="output" class="card">
+    <div id="parsed-label" class="parsed-expr"></div>
+    <div class="table-scroll">
+      <table id="truth-table"></table>
+      <div class="stats-bar" id="stats-bar"></div>
+    </div>
+  </div>
+
+</div>
+
+<script src="../shared/parser.js"></script>
+<script src="logic-lab.js" defer></script>
+</body>
+</html>

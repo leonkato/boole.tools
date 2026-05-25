@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>K-Map — boole.tools</title>
+  <link rel="stylesheet" href="../shared/style.css">
+  <link rel="stylesheet" href="kmap.css">
+</head>
+<body>
+
+<header>
+  <a class="header-link" href="../index.html">
+    <div class="logo">▦</div>
+    <div class="header-text">
+      <h1>K-<span>Map</span></h1>
+      <p>Boolean expression → Karnaugh map · minimized sum of products</p>
+    </div>
+  </a>
+  <nav class="header-nav">
+    <a href="../index.html">Home</a>
+    <a href="../logic-lab/index.html">Logic Lab</a>
+    <a href="../kmap/index.html" class="active">K-Map</a>
+  </nav>
+</header>
+
+<div class="container">
+
+  <!-- Input card -->
+  <div class="card">
+    <div class="input-label">Boolean Expression</div>
+    <div class="input-row">
+      <textarea id="expr-input" rows="3"
+        placeholder="e.g.  A'B + AB
+or:  (A AND B) OR (NOT C)"
+        autocomplete="off" spellcheck="false"></textarea>
+      <div class="btn-row">
+        <button class="btn" onclick="generate()">Generate</button>
+        <span class="enter-hint">Ctrl+Enter to run · 1 to 4 variables</span>
+      </div>
+    </div>
+
+    <div class="examples-row">
+      <span class="examples-label">Try:</span>
+      <span class="example-chip" onclick="tryExample(&quot;A'B + AB&quot;)">A'B + AB</span>
+      <span class="example-chip" onclick="tryExample('A XOR B')">A XOR B</span>
+      <span class="example-chip" onclick="tryExample(&quot;ABC + ABC' + A'BC&quot;)">ABC + ABC' + A'BC</span>
+      <span class="example-chip" onclick="tryExample(&quot;A'B'C' + A'B'C + A'BC + AB'C'&quot;)">3-var wrap</span>
+      <span class="example-chip" onclick="tryExample(&quot;ABCD + AB'CD + A'BCD + A'B'CD&quot;)">4-var quad</span>
+      <span class="example-chip" onclick="tryExample('A OR (NOT A)')">tautology</span>
+      <span class="example-chip" onclick="tryExample('A AND (NOT A)')">contradiction</span>
+    </div>
+
+    <div class="syntax-hint">
+      <strong>Same syntax as Logic Lab · </strong>
+      <code>AND</code> <code>&amp;</code>&nbsp;
+      <code>OR</code> <code>|</code> <code>+</code>&nbsp;
+      <code>NOT</code> <code>!</code> <code>~</code>&nbsp;
+      <code>XOR</code> <code>^</code>&nbsp;
+      postfix&nbsp;<code>'</code>&nbsp;·&nbsp;
+      implicit AND: <code>AB</code> = <code>A AND B</code>
+    </div>
+  </div>
+
+  <!-- Error box -->
+  <div id="error-container"></div>
+
+  <!-- Output -->
+  <div id="output" class="card">
+    <div id="parsed-label" class="parsed-expr"></div>
+    <div id="kmap-grid"></div>
+    <div id="result-section"></div>
+  </div>
+
+</div>
+
+<script src="../shared/parser.js"></script>
+<script src="kmap.js" defer></script>
+</body>
+</html>

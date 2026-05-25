@@ -1,0 +1,215 @@
+/* ── K-map group colours live in kmap.js as the PALETTE constant; they are
+       applied to overlays, wrap-markers, and legend swatches via inline style.
+       Keeping a single JS source of truth avoids leaking --gN onto :root. ── */
+
+#output { display: none; }
+
+/* ── Wrap-around marker (small dot on the wrapped edge of a group) ── */
+.kmap-wrap-marker {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow: 0 0 0 1.5px var(--surface);
+}
+
+/* ── K-map grid container ── */
+#kmap-grid {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0 8px;
+  overflow-x: auto;
+}
+
+.kmap-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.kmap-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-family: 'SFMono-Regular', 'Consolas', monospace;
+}
+
+.kmap-table th,
+.kmap-table td {
+  width: 56px;
+  height: 48px;
+  text-align: center;
+  vertical-align: middle;
+  padding: 0;
+  border: 1px solid var(--border);
+  font-size: 0.95rem;
+  background: var(--surface);
+  position: relative;
+}
+
+.kmap-table th.kmap-corner {
+  width: 64px;
+  height: 40px;
+  background: var(--header-bg);
+  color: var(--out-text);
+  font-size: 0.75rem;
+  letter-spacing: .03em;
+  border: 1px solid #1e293b;
+}
+
+.kmap-table th.kmap-col-label,
+.kmap-table th.kmap-row-label {
+  background: var(--var-bg);
+  color: var(--var-text);
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+
+.kmap-table th.kmap-col-label { height: 40px; }
+.kmap-table th.kmap-row-label { width: 64px; }
+
+.kmap-table td.kmap-cell {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+.kmap-table td.cell-one {
+  color: var(--true-text);
+  background: #dcfce7;
+}
+
+.kmap-table td.cell-zero {
+  color: #cbd5e1;
+}
+
+.cell-idx {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font-size: 0.6rem;
+  font-weight: 500;
+  color: #94a3b8;
+  font-family: 'SFMono-Regular', monospace;
+}
+
+.cell-one .cell-idx { color: #65a30d; }
+
+/* ── Group overlays ── */
+.kmap-overlays {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.kmap-group {
+  position: absolute;
+  border: 2.5px solid;
+  border-radius: 10px;
+  background: transparent;
+  box-sizing: border-box;
+  transition: opacity .2s;
+}
+
+/* ── Result section (minimized expression + legend) ── */
+#result-section {
+  padding: 8px 4px 0;
+}
+
+.result-section {
+  background: var(--sub-bg);
+  border: 1px solid var(--sub-border);
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin-bottom: 14px;
+}
+
+.result-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--sub-text);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.result-expr {
+  font-family: 'SFMono-Regular', 'Consolas', monospace;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #1e293b;
+  letter-spacing: .02em;
+  margin-bottom: 10px;
+}
+
+.result-stats {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 2px 8px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: #475569;
+}
+
+.stat-pill.saved {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #166534;
+  font-weight: 600;
+}
+
+.legend-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 18px;
+}
+
+.group-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.group-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+}
+
+.group-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.group-item code {
+  font-family: 'SFMono-Regular', 'Consolas', monospace;
+  background: none;
+  padding: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+@media (max-width: 600px) {
+  .kmap-table th.kmap-corner,
+  .kmap-table th.kmap-row-label { width: 52px; }
+  .kmap-table th,
+  .kmap-table td { width: 46px; height: 42px; }
+  .result-expr { font-size: 1.15rem; }
+}
